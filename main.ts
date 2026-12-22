@@ -144,15 +144,16 @@ await runBars({
     if (ranked.length > 0 && k < LAST_ENTRY_BAR) {
       const cands: string[] = [];
       for (const symbol of ranked) {
-        const s = series.get(symbol)!;
-        const p = price(state, symbol)!;
-        if (k < (cooldownUntil.get(symbol) ?? 0)) continue;
+        const s = series.get(symbol);
+        const p = price(state, symbol);
+        if (!s || p === null || k < (cooldownUntil.get(symbol) ?? 0)) continue;
         if (scores.get(symbol)!.score > ENTRY_SCORE && p > s.ema6) cands.push(symbol);
       }
       for (const symbol of ranked) {
         if (cands.includes(symbol) || k < (cooldownUntil.get(symbol) ?? 0)) continue;
-        const s = series.get(symbol)!;
-        const p = price(state, symbol)!;
+        const s = series.get(symbol);
+        const p = price(state, symbol);
+        if (!s || p === null) continue;
         const n = s.closes.length;
         if (p < s.ema12 * (1 - DIP) && n >= 3 && p > s.closes[n - 3]) cands.push(symbol);
       }
